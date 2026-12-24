@@ -114,7 +114,7 @@
             android:text="Developer: itsnomy" android:textColor="#374151" android:textSize="13sp" />
         <TextView android:id="@+id/creditRepo"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
-            android:text="GitHub: https://github.com/itsnomy"
+            android:text="GitHub: https://github.com/itsnomy/floating-keyboard"
             android:autoLink="web"
             android:linksClickable="true"
             android:textColor="#2563EB" android:textSize="13sp" />
