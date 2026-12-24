@@ -15,8 +15,9 @@ Some Android apps make data entry slow: forms with many fields, apps that need r
 
 ### Floating overlay
 - Runs as a floating window over other apps (`SYSTEM_ALERT_WINDOW`).
-- Drag the top bar to move it anywhere on screen.
+- Drag the top bar to move it anywhere on screen; the position is saved.
 - Swipe on the top bar to move focus (left / right / up / down).
+- Lock the position with `🔒/🔓` on the top bar or the Settings checkbox — when locked, dragging and swiping are disabled and the keyboard stays where you placed it.
 - `—` minimizes the keyboard to a small floating `⌨` ball.
 - Tap the ball to restore the keyboard.
 - Drag the ball to the bottom edge of the screen to close it completely (ball turns red in the close zone).

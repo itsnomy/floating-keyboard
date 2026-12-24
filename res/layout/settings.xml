@@ -25,6 +25,8 @@
             android:layout_marginTop="8dp" android:text="Start / Refresh floating keyboard" />
         <Button android:id="@+id/btnStop" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Close floating keyboard" />
+        <CheckBox android:id="@+id/cbLock" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Lock keyboard position (disable drag / swipe)" />
         <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:textColor="#374151" android:textSize="13sp" />
 

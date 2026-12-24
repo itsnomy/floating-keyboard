@@ -126,6 +126,14 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        ((CheckBox) findViewById(R.id.cbLock)).setOnCheckedChangeListener(
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
+                        Prefs.setLocked(SettingsActivity.this, isChecked);
+                        pokeService();
+                    }
+                });
+
         navChecks = new CheckBox[] {
                 (CheckBox) findViewById(R.id.cbTab), (CheckBox) findViewById(R.id.cbUp),
                 (CheckBox) findViewById(R.id.cbDown), (CheckBox) findViewById(R.id.cbLeft),
@@ -177,6 +185,7 @@ public class SettingsActivity extends Activity {
         if (layout == Prefs.LAYOUT_ROW1_NAV) id = R.id.layoutNumbers;
         else if (layout == Prefs.LAYOUT_NAV_ONLY) id = R.id.layoutNav;
         layoutGroup.check(id);
+        ((CheckBox) findViewById(R.id.cbLock)).setChecked(Prefs.isLocked(this));
 
         boolean[] nav = Prefs.getNav(this);
         for (int i = 0; i < navChecks.length && i < nav.length; i++) navChecks[i].setChecked(nav[i]);

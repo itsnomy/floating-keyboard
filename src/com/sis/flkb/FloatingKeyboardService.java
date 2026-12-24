@@ -43,6 +43,7 @@ public class FloatingKeyboardService extends Service {
     private Theme theme = Theme.get(Theme.DARK);
     private int layout = Prefs.LAYOUT_FULL;
     private boolean[] navVis = new boolean[Prefs.N_COUNT];
+    private boolean locked = false;
     private float baseDensity;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener =
@@ -63,6 +64,7 @@ public class FloatingKeyboardService extends Service {
         bindNav();
         applyNavVisibility();
         applySize();
+        applyLock();
         wireDrag();
 
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(prefListener);
@@ -80,7 +82,8 @@ public class FloatingKeyboardService extends Service {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
                 PixelFormat.TRANSLUCENT);
         params.gravity = Gravity.BOTTOM | Gravity.START;
-        params.x = 0; params.y = 0;
+        params.x = Prefs.getPosX(this);
+        params.y = Prefs.getPosY(this);
         applyWidthParams();
 
         applyTheme();
@@ -141,6 +144,7 @@ public class FloatingKeyboardService extends Service {
         theme = Theme.get(Prefs.getTheme(this));
         layout = Prefs.getLayout(this);
         navVis = Prefs.getNav(this);
+        locked = Prefs.isLocked(this);
     }
 
     private void rebuild() {
@@ -152,6 +156,7 @@ public class FloatingKeyboardService extends Service {
         applySize();
         applyWidth();
         applyTheme();
+        applyLock();
     }
 
     private void buildRows() {
@@ -273,6 +278,16 @@ public class FloatingKeyboardService extends Service {
                 startActivity(i);
             }
         });
+        View lock = floatingView.findViewById(R.id.btnLock);
+        if (lock != null) lock.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                locked = !locked;
+                Prefs.setLocked(FloatingKeyboardService.this, locked);
+                applyLock();
+                Toast.makeText(FloatingKeyboardService.this,
+                        locked ? "Position locked" : "Position unlocked", Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void bindAction(int id, final int action) {
@@ -362,6 +377,15 @@ public class FloatingKeyboardService extends Service {
         }
     }
 
+    private void applyLock() {
+        TextView lock = (TextView) floatingView.findViewById(R.id.btnLock);
+        if (lock != null) lock.setText(locked ? "🔒" : "🔓");
+        TextView title = (TextView) floatingView.findViewById(R.id.title);
+        if (title != null) title.setText(locked
+                ? "Floating Keyboard  (locked)"
+                : "Floating Keyboard  (drag / swipe)");
+    }
+
     private void wireDrag() {
         View handle = floatingView.findViewById(R.id.dragHandle);
         if (handle == null) handle = floatingView.findViewById(R.id.title);
@@ -381,6 +405,7 @@ public class FloatingKeyboardService extends Service {
         final int[] startY = new int[1];
         handle.setOnTouchListener(new View.OnTouchListener() {
             @Override public boolean onTouch(View v, MotionEvent event) {
+                if (locked) return false;
                 gd.onTouchEvent(event);
                 switch (event.getAction()) {
                     case MotionEvent.ACTION_DOWN:
@@ -391,6 +416,9 @@ public class FloatingKeyboardService extends Service {
                         params.x = start[0] + (int) (event.getRawX() - start[2]);
                         params.y = start[1] - (int) (event.getRawY() - startY[0]);
                         try { windowManager.updateViewLayout(floatingView, params); } catch (Throwable ignored) {}
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        Prefs.setPos(FloatingKeyboardService.this, params.x, params.y);
                         return true;
                 }
                 return false;
@@ -410,6 +438,8 @@ public class FloatingKeyboardService extends Service {
         if (close != null) close.setTextColor(theme.closeText);
         TextView gear = (TextView) floatingView.findViewById(R.id.btnSettings);
         if (gear != null) gear.setTextColor(theme.titleText);
+        TextView lock = (TextView) floatingView.findViewById(R.id.btnLock);
+        if (lock != null) lock.setTextColor(theme.titleText);
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row1));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row2));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.rowNav));

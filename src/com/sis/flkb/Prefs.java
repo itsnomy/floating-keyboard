@@ -17,6 +17,9 @@ public final class Prefs {
     public static final String KEY_WIDTH = "kb_width";    // 40..100 % of screen width
     public static final String KEY_HEIGHT = "kb_height";  // 50..160 % key row height
     public static final String KEY_THEME = "kb_theme";    // Theme.DARK..ORANGE
+    public static final String KEY_LOCK = "kb_lock";        // lock drag/swipe position
+    public static final String KEY_POS_X = "kb_pos_x";      // saved overlay position
+    public static final String KEY_POS_Y = "kb_pos_y";
     public static final String KEY_LAYOUT = "layout";       // 0=full,1=row1+nav,2=nav only
     public static final String KEY_NAV = "nav_vis";         // 8 flags: tab,up,down,left,right,space,del,enter
 
@@ -131,6 +134,22 @@ public final class Prefs {
     public static void setTheme(Context c, int v) {
         if (v < 0 || v >= Theme.COUNT) v = Theme.DARK;
         sp(c).edit().putInt(KEY_THEME, v).apply();
+    }
+
+    public static boolean isLocked(Context c) {
+        return sp(c).getBoolean(KEY_LOCK, false);
+    }
+
+    public static boolean getLocked(Context c) { return isLocked(c); }
+
+    public static void setLocked(Context c, boolean v) {
+        sp(c).edit().putBoolean(KEY_LOCK, v).apply();
+    }
+
+    public static int getPosX(Context c) { return sp(c).getInt(KEY_POS_X, 0); }
+    public static int getPosY(Context c) { return sp(c).getInt(KEY_POS_Y, 0); }
+    public static void setPos(Context c, int x, int y) {
+        sp(c).edit().putInt(KEY_POS_X, x).putInt(KEY_POS_Y, y).apply();
     }
 
     public static String sanitizeDigits(String v) {
