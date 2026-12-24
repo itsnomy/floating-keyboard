@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 APP_ID="com.sis.flkb"
-NAME="FloatingKeyboard-1.5"
+NAME="FloatingKeyboard-1.6"
 OUT="$PWD/$NAME.apk"
 KS="keystore.jks"
 KS_PASS="vanta2026"
@@ -21,7 +21,7 @@ aapt2 link \
   --java build/gen \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 6 --version-name 1.5 \
+  --version-code 7 --version-name 1.6 \
   --auto-add-overlay \
   build/res.zip
 

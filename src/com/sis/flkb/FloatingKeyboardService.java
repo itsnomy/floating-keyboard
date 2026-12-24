@@ -334,14 +334,24 @@ public class FloatingKeyboardService extends Service {
         }
 
         @Override public void onTranscript(String transcript) {
-            for (VoiceCommands.Step step : VoiceCommands.parse(transcript)) {
-                if (step.kind == VoiceCommands.STEP_TYPE) {
-                    type(step.text);
-                } else if (step.kind == VoiceCommands.STEP_ACTION) {
-                    handleAction(step.action);
-                } else if (step.kind == VoiceCommands.STEP_STOP && assistant != null) {
-                    assistant.stop();
-                }
+            // Speech UI takes focus while listening; stagger injection so the
+            // target app's field regains focus before the first character lands.
+            java.util.List<VoiceCommands.Step> steps = VoiceCommands.parse(transcript);
+            long delay = 400;
+            for (final VoiceCommands.Step step : steps) {
+                statusHandler.postDelayed(new Runnable() {
+                    @Override public void run() {
+                        if (floatingView == null) return;
+                        if (step.kind == VoiceCommands.STEP_TYPE) {
+                            type(step.text);
+                        } else if (step.kind == VoiceCommands.STEP_ACTION) {
+                            handleAction(step.action);
+                        } else if (step.kind == VoiceCommands.STEP_STOP && assistant != null) {
+                            assistant.stop();
+                        }
+                    }
+                }, delay);
+                delay += 140;
             }
         }
     };
@@ -368,12 +378,22 @@ public class FloatingKeyboardService extends Service {
         });
     }
 
+    private long lastNoTargetToast = 0;
+
+    private void warnNoTarget() {
+        long now = System.currentTimeMillis();
+        if (now - lastNoTargetToast < 1800) return;
+        lastNoTargetToast = now;
+        Toast.makeText(this, "No focused text field found — tap the field first.", Toast.LENGTH_SHORT).show();
+    }
+
     private void handleAction(int action) {
         if (!TypeAccessibilityService.isRunning()) {
             Toast.makeText(this, "Enable accessibility service in Settings.", Toast.LENGTH_SHORT).show();
             openAccessibilitySettings();
             return;
         }
+        if (action != A_UP && action != A_DOWN && !TypeAccessibilityService.hasTarget()) warnNoTarget();
         switch (action) {
             case A_TAB: TypeAccessibilityService.tab(); break;
             case A_LEFT: TypeAccessibilityService.moveCursor(KeyEvent.KEYCODE_DPAD_LEFT); break;
@@ -392,6 +412,7 @@ public class FloatingKeyboardService extends Service {
             openAccessibilitySettings();
             return;
         }
+        if (!TypeAccessibilityService.hasTarget()) warnNoTarget();
         TypeAccessibilityService.typeText(text);
     }
 
