@@ -3,10 +3,13 @@ package com.sis.flkb;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.provider.Settings;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -45,6 +48,9 @@ public class FloatingKeyboardService extends Service {
     private boolean[] navVis = new boolean[Prefs.N_COUNT];
     private boolean locked = false;
     private float baseDensity;
+    private VoiceAssistant assistant;
+    private final Handler statusHandler = new Handler(Looper.getMainLooper());
+    private Runnable statusReset;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener =
             new SharedPreferences.OnSharedPreferenceChangeListener() {
@@ -66,6 +72,7 @@ public class FloatingKeyboardService extends Service {
         applySize();
         applyLock();
         wireDrag();
+        assistant = new VoiceAssistant(this, voiceListener);
 
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(prefListener);
 
@@ -119,6 +126,8 @@ public class FloatingKeyboardService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        statusHandler.removeCallbacksAndMessages(null);
+        if (assistant != null) { assistant.destroy(); assistant = null; }
         try { Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(prefListener); } catch (Throwable ignored) {}
         if (windowManager != null) {
             if (floatingView != null) {
@@ -253,7 +262,7 @@ public class FloatingKeyboardService extends Service {
         return b;
     }
 
-    private static final int A_TAB=1,A_LEFT=2,A_UP=3,A_DOWN=4,A_RIGHT=5,A_SPACE=6,A_DEL=7,A_ENTER=8;
+    static final int A_TAB=1,A_LEFT=2,A_UP=3,A_DOWN=4,A_RIGHT=5,A_SPACE=6,A_DEL=7,A_ENTER=8,A_STOP_VOICE=9;
 
     private void bindNav() {
         bindAction(R.id.key_tab, A_TAB);
@@ -288,6 +297,63 @@ public class FloatingKeyboardService extends Service {
                         locked ? "Position locked" : "Position unlocked", Toast.LENGTH_SHORT).show();
             }
         });
+        View voice = floatingView.findViewById(R.id.btnVoice);
+        if (voice != null) voice.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toggleVoice(); }
+        });
+    }
+
+    private void toggleVoice() {
+        if (assistant == null) return;
+        if (assistant.isListening()) {
+            assistant.stop();
+            return;
+        }
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                != PackageManager.PERMISSION_GRANTED) {
+            Toast.makeText(this, "Grant microphone permission in Settings first.", Toast.LENGTH_LONG).show();
+            Intent i = new Intent(this, SettingsActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            return;
+        }
+        if (!VoiceAssistant.available(this)) {
+            Toast.makeText(this, "No offline speech recognizer on this device.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        assistant.start(Prefs.isVoiceContinuous(this));
+    }
+
+    private final VoiceAssistant.Listener voiceListener = new VoiceAssistant.Listener() {
+        @Override public void onStatus(String message) { showStatus(message); }
+
+        @Override public void onListeningChanged(boolean listening) {
+            TextView b = (TextView) floatingView.findViewById(R.id.btnVoice);
+            if (b != null) b.setText(listening ? "⏹" : "🎤");
+        }
+
+        @Override public void onTranscript(String transcript) {
+            for (VoiceCommands.Step step : VoiceCommands.parse(transcript)) {
+                if (step.kind == VoiceCommands.STEP_TYPE) {
+                    type(step.text);
+                } else if (step.kind == VoiceCommands.STEP_ACTION) {
+                    handleAction(step.action);
+                } else if (step.kind == VoiceCommands.STEP_STOP && assistant != null) {
+                    assistant.stop();
+                }
+            }
+        }
+    };
+
+    private void showStatus(String message) {
+        TextView title = (TextView) floatingView.findViewById(R.id.title);
+        if (title == null) return;
+        statusHandler.removeCallbacks(statusReset);
+        title.setText(message);
+        statusReset = new Runnable() {
+            @Override public void run() { applyLock(); }
+        };
+        statusHandler.postDelayed(statusReset, 2600);
     }
 
     private void bindAction(int id, final int action) {
@@ -440,6 +506,8 @@ public class FloatingKeyboardService extends Service {
         if (gear != null) gear.setTextColor(theme.titleText);
         TextView lock = (TextView) floatingView.findViewById(R.id.btnLock);
         if (lock != null) lock.setTextColor(theme.titleText);
+        TextView voice = (TextView) floatingView.findViewById(R.id.btnVoice);
+        if (voice != null) voice.setTextColor(theme.titleText);
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row1));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row2));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.rowNav));

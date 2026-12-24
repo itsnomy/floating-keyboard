@@ -2,6 +2,7 @@ package com.sis.flkb;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -23,6 +24,7 @@ public class SettingsActivity extends Activity {
     private SeekBar sizeSeek, widthSeek, heightSeek;
     private RadioGroup layoutGroup, themeGroup;
     private CheckBox[] navChecks;
+    private static final int REQ_MIC = 42;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -126,6 +128,17 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        ((Button) findViewById(R.id.btnMic)).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { askMic(); }
+        });
+        ((CheckBox) findViewById(R.id.cbVoiceContinuous)).setOnCheckedChangeListener(
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
+                        Prefs.setVoiceContinuous(SettingsActivity.this, isChecked);
+                        pokeService();
+                    }
+                });
+
         ((CheckBox) findViewById(R.id.cbLock)).setOnCheckedChangeListener(
                 new CompoundButton.OnCheckedChangeListener() {
                     @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
@@ -186,6 +199,7 @@ public class SettingsActivity extends Activity {
         else if (layout == Prefs.LAYOUT_NAV_ONLY) id = R.id.layoutNav;
         layoutGroup.check(id);
         ((CheckBox) findViewById(R.id.cbLock)).setChecked(Prefs.isLocked(this));
+        ((CheckBox) findViewById(R.id.cbVoiceContinuous)).setChecked(Prefs.isVoiceContinuous(this));
 
         boolean[] nav = Prefs.getNav(this);
         for (int i = 0; i < navChecks.length && i < nav.length; i++) navChecks[i].setChecked(nav[i]);
@@ -244,14 +258,39 @@ public class SettingsActivity extends Activity {
         }
     }
 
+    private boolean hasMic() {
+        return checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private void askMic() {
+        if (hasMic()) {
+            Toast.makeText(this, "Microphone permission already granted.", Toast.LENGTH_SHORT).show();
+            refreshStatus();
+            return;
+        }
+        requestPermissions(new String[] { android.Manifest.permission.RECORD_AUDIO }, REQ_MIC);
+    }
+
+    @Override public void onRequestPermissionsResult(int req, String[] perms, int[] grants) {
+        super.onRequestPermissionsResult(req, perms, grants);
+        if (req == REQ_MIC) {
+            Toast.makeText(this, hasMic() ? "Microphone enabled for voice." : "Microphone permission denied.",
+                    Toast.LENGTH_SHORT).show();
+            refreshStatus();
+        }
+    }
+
     private boolean hasOverlay() { return Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this); }
 
     private void refreshStatus() {
         boolean overlay = hasOverlay();
         boolean access = TypeAccessibilityService.isRunning();
+        boolean mic = hasMic();
         String s = "Overlay: " + (overlay ? "ON" : "OFF") + "\nAccessibility: " + (access ? "ON" : "OFF")
+                + "\nMicrophone: " + (mic ? "ON" : "OFF")
                 + "\nFloating keyboard: " + (FloatingKeyboardService.running ? "RUNNING" : "STOPPED");
-        s += (!overlay || !access) ? "\n\nGrant overlay, enable accessibility, then Start." : "\n\nReady. Open any app, tap a field, use the floating keys.";
+        s += (!overlay || !access) ? "\n\nGrant overlay, enable accessibility, then Start."
+                : "\n\nReady. Open any app, tap a field, use the floating keys and 🎤 voice.";
         status.setText(s);
     }
 }

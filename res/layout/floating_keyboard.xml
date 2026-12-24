@@ -23,12 +23,12 @@
             android:textColor="#FF93C5FD"
             android:textSize="12sp" />
         <TextView
-            android:id="@+id/btnLock"
+            android:id="@+id/btnVoice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp"
-            android:text="🔓"
+            android:paddingLeft="10dp"
+            android:paddingRight="10dp"
+            android:text="🎤"
             android:textColor="#FFE5E7EB"
             android:textSize="16sp" />
         <TextView

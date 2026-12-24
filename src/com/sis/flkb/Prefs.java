@@ -20,6 +20,7 @@ public final class Prefs {
     public static final String KEY_LOCK = "kb_lock";        // lock drag/swipe position
     public static final String KEY_POS_X = "kb_pos_x";      // saved overlay position
     public static final String KEY_POS_Y = "kb_pos_y";
+    public static final String KEY_VOICE_CONTINUOUS = "kb_voice_cont";
     public static final String KEY_LAYOUT = "layout";       // 0=full,1=row1+nav,2=nav only
     public static final String KEY_NAV = "nav_vis";         // 8 flags: tab,up,down,left,right,space,del,enter
 
@@ -150,6 +151,14 @@ public final class Prefs {
     public static int getPosY(Context c) { return sp(c).getInt(KEY_POS_Y, 0); }
     public static void setPos(Context c, int x, int y) {
         sp(c).edit().putInt(KEY_POS_X, x).putInt(KEY_POS_Y, y).apply();
+    }
+
+    public static boolean isVoiceContinuous(Context c) {
+        return sp(c).getBoolean(KEY_VOICE_CONTINUOUS, false);
+    }
+
+    public static void setVoiceContinuous(Context c, boolean v) {
+        sp(c).edit().putBoolean(KEY_VOICE_CONTINUOUS, v).apply();
     }
 
     public static String sanitizeDigits(String v) {
