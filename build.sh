@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 APP_ID="com.sis.flkb"
-NAME="FloatingKeyboard-1.6"
+NAME="FloatingKeyboard-1.7"
 OUT="$PWD/$NAME.apk"
 KS="keystore.jks"
 KS_PASS="vanta2026"
@@ -21,7 +21,7 @@ aapt2 link \
   --java build/gen \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 7 --version-name 1.6 \
+  --version-code 8 --version-name 1.7 \
   --auto-add-overlay \
   build/res.zip
 
@@ -31,8 +31,6 @@ javac -source 8 -target 8 -bootclasspath android.jar -encoding UTF-8 \
   build/gen/"${APP_ID//.//}"/R.java \
   src/"${APP_ID//.//}"/Theme.java \
   src/"${APP_ID//.//}"/Prefs.java \
-  src/"${APP_ID//.//}"/VoiceCommands.java \
-  src/"${APP_ID//.//}"/VoiceAssistant.java \
   src/"${APP_ID//.//}"/TypeAccessibilityService.java \
   src/"${APP_ID//.//}"/FloatingKeyboardService.java \
   src/"${APP_ID//.//}"/SettingsActivity.java 2>&1 | grep -v "bootstrap class path" || true

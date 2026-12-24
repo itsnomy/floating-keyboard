@@ -54,20 +54,7 @@ Some Android apps make data entry slow: forms with many fields, apps that need r
 - Size changes apply live to the running keyboard.
 - **Themes:** Dark, Light, Blue, Teal, Purple, Orange.
 
-#### Offline voice assistant
-- Tap `🎤` on the keyboard bar to speak (tap `⏹` to stop).
-- Uses Android's on-device `SpeechRecognizer` with `EXTRA_PREFER_OFFLINE`, so speech stays on the device when the offline voice pack is installed (no audio leaves the phone in that mode).
-- Voice commands can type numbers, words, and navigate in one utterance across rows and columns:
-  - `"one two three down four five down"` → types `123`, moves down, types `45`, moves down.
-  - `"up"`, `"down"`, `"left"`, `"right"`, `"next row"`, `"previous row"`, `"tab"`, `"enter"`, `"backspace"`, `"space"`.
-  - `"type hello world"` or any other phrase → dictates into the focused field.
-  - `"stop listening"` ends continuous mode.
-- Continuous voice mode (Settings checkbox) keeps listening hands-free after each command.
-- Setup: grant microphone permission via **Enable microphone (offline voice)** and install your language's offline speech pack via **Open offline voice pack settings**.
-- **Voice error 12** (`ERROR_LANGUAGE_UNAVAILABLE`) means the offline speech model for your device language is not installed. Fix it by downloading that language pack in Voice input settings, or enable **Allow online voice fallback** in Settings (uses the network only when the offline pack is missing).
-- When speech recognition finishes, the recognizer UI releases focus; the accessibility service caches the last focused field, restores focus to it, and staggers injection so voice text/navigation lands in the cell you selected.
-
-## Setup flow
+### Setup flow
 - Settings screen shows permission/service status.
 - Buttons to open:
   - “Display over other apps” (overlay permission)
@@ -81,7 +68,6 @@ Some Android apps make data entry slow: forms with many fields, apps that need r
 |---|---|
 | Display over other apps (`SYSTEM_ALERT_WINDOW`) | Draw the floating keyboard on top of other apps. |
 | Accessibility service (`TypeAccessibilityService`) | Read the focused input node and inject text/focus/navigation actions into other apps. |
-| Microphone (`RECORD_AUDIO`) | Offline voice commands and dictation. |
 
 ## Install
 

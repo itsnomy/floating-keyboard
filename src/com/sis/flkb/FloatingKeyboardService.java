@@ -3,13 +3,10 @@ package com.sis.flkb;
 import android.app.Service;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
-import android.os.Handler;
 import android.os.IBinder;
-import android.os.Looper;
 import android.provider.Settings;
 import android.view.GestureDetector;
 import android.view.Gravity;
@@ -48,9 +45,6 @@ public class FloatingKeyboardService extends Service {
     private boolean[] navVis = new boolean[Prefs.N_COUNT];
     private boolean locked = false;
     private float baseDensity;
-    private VoiceAssistant assistant;
-    private final Handler statusHandler = new Handler(Looper.getMainLooper());
-    private Runnable statusReset;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener prefListener =
             new SharedPreferences.OnSharedPreferenceChangeListener() {
@@ -72,7 +66,6 @@ public class FloatingKeyboardService extends Service {
         applySize();
         applyLock();
         wireDrag();
-        assistant = new VoiceAssistant(this, voiceListener, Prefs.isVoiceOnline(this));
 
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(prefListener);
 
@@ -126,8 +119,6 @@ public class FloatingKeyboardService extends Service {
     @Override
     public void onDestroy() {
         running = false;
-        statusHandler.removeCallbacksAndMessages(null);
-        if (assistant != null) { assistant.destroy(); assistant = null; }
         try { Prefs.sp(this).unregisterOnSharedPreferenceChangeListener(prefListener); } catch (Throwable ignored) {}
         if (windowManager != null) {
             if (floatingView != null) {
@@ -166,7 +157,6 @@ public class FloatingKeyboardService extends Service {
         applyWidth();
         applyTheme();
         applyLock();
-        if (assistant != null) assistant.setOnlineFallback(Prefs.isVoiceOnline(this));
     }
 
     private void buildRows() {
@@ -263,7 +253,7 @@ public class FloatingKeyboardService extends Service {
         return b;
     }
 
-    static final int A_TAB=1,A_LEFT=2,A_UP=3,A_DOWN=4,A_RIGHT=5,A_SPACE=6,A_DEL=7,A_ENTER=8,A_STOP_VOICE=9;
+    private static final int A_TAB=1,A_LEFT=2,A_UP=3,A_DOWN=4,A_RIGHT=5,A_SPACE=6,A_DEL=7,A_ENTER=8;
 
     private void bindNav() {
         bindAction(R.id.key_tab, A_TAB);
@@ -298,77 +288,6 @@ public class FloatingKeyboardService extends Service {
                         locked ? "Position locked" : "Position unlocked", Toast.LENGTH_SHORT).show();
             }
         });
-        View voice = floatingView.findViewById(R.id.btnVoice);
-        if (voice != null) voice.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { toggleVoice(); }
-        });
-    }
-
-    private void toggleVoice() {
-        if (assistant == null) return;
-        if (assistant.isListening()) {
-            assistant.stop();
-            return;
-        }
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
-                != PackageManager.PERMISSION_GRANTED) {
-            Toast.makeText(this, "Grant microphone permission in Settings first.", Toast.LENGTH_LONG).show();
-            Intent i = new Intent(this, SettingsActivity.class);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-            return;
-        }
-        if (!VoiceAssistant.available(this)) {
-            Toast.makeText(this, "No offline speech recognizer on this device.", Toast.LENGTH_LONG).show();
-            return;
-        }
-        assistant.start(Prefs.isVoiceContinuous(this));
-    }
-
-    private final VoiceAssistant.Listener voiceListener = new VoiceAssistant.Listener() {
-        @Override public void onStatus(String message) { showStatus(message); }
-
-        @Override public void onListeningChanged(boolean listening) {
-            TextView b = (TextView) floatingView.findViewById(R.id.btnVoice);
-            if (b != null) b.setText(listening ? "⏹" : "🎤");
-        }
-
-        @Override public void onTranscript(String transcript) {
-            // Speech UI takes focus while listening; stagger injection so the
-            // target app's field regains focus before the first character lands.
-            java.util.List<VoiceCommands.Step> steps = VoiceCommands.parse(transcript);
-            long delay = 400;
-            for (final VoiceCommands.Step step : steps) {
-                statusHandler.postDelayed(new Runnable() {
-                    @Override public void run() {
-                        if (floatingView == null) return;
-                        if (step.kind == VoiceCommands.STEP_TYPE) {
-                            type(step.text);
-                        } else if (step.kind == VoiceCommands.STEP_ACTION) {
-                            handleAction(step.action);
-                        } else if (step.kind == VoiceCommands.STEP_STOP && assistant != null) {
-                            assistant.stop();
-                        }
-                    }
-                }, delay);
-                delay += 140;
-            }
-        }
-    };
-
-    private void showStatus(String message) {
-        TextView title = (TextView) floatingView.findViewById(R.id.title);
-        if (title == null) return;
-        statusHandler.removeCallbacks(statusReset);
-        title.setText(message);
-        if (message.contains("error 12") || message.contains("offline pack missing")) {
-            Toast.makeText(this, message + " — install offline voice pack in Voice input settings, or enable online fallback in Settings.",
-                    Toast.LENGTH_LONG).show();
-        }
-        statusReset = new Runnable() {
-            @Override public void run() { applyLock(); }
-        };
-        statusHandler.postDelayed(statusReset, 2600);
     }
 
     private void bindAction(int id, final int action) {
@@ -378,22 +297,12 @@ public class FloatingKeyboardService extends Service {
         });
     }
 
-    private long lastNoTargetToast = 0;
-
-    private void warnNoTarget() {
-        long now = System.currentTimeMillis();
-        if (now - lastNoTargetToast < 1800) return;
-        lastNoTargetToast = now;
-        Toast.makeText(this, "No focused text field found — tap the field first.", Toast.LENGTH_SHORT).show();
-    }
-
     private void handleAction(int action) {
         if (!TypeAccessibilityService.isRunning()) {
             Toast.makeText(this, "Enable accessibility service in Settings.", Toast.LENGTH_SHORT).show();
             openAccessibilitySettings();
             return;
         }
-        if (action != A_UP && action != A_DOWN && !TypeAccessibilityService.hasTarget()) warnNoTarget();
         switch (action) {
             case A_TAB: TypeAccessibilityService.tab(); break;
             case A_LEFT: TypeAccessibilityService.moveCursor(KeyEvent.KEYCODE_DPAD_LEFT); break;
@@ -412,7 +321,6 @@ public class FloatingKeyboardService extends Service {
             openAccessibilitySettings();
             return;
         }
-        if (!TypeAccessibilityService.hasTarget()) warnNoTarget();
         TypeAccessibilityService.typeText(text);
     }
 
@@ -532,8 +440,6 @@ public class FloatingKeyboardService extends Service {
         if (gear != null) gear.setTextColor(theme.titleText);
         TextView lock = (TextView) floatingView.findViewById(R.id.btnLock);
         if (lock != null) lock.setTextColor(theme.titleText);
-        TextView voice = (TextView) floatingView.findViewById(R.id.btnVoice);
-        if (voice != null) voice.setTextColor(theme.titleText);
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row1));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.row2));
         colorButtons((LinearLayout) floatingView.findViewById(R.id.rowNav));

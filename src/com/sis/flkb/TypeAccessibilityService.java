@@ -15,20 +15,8 @@ public class TypeAccessibilityService extends AccessibilityService {
 
     static TypeAccessibilityService instance;
 
-    private AccessibilityNodeInfo cachedEditable;
-    private String cachedPackage;
-
     static boolean isRunning() {
         return instance != null;
-    }
-
-    static boolean hasTarget() {
-        TypeAccessibilityService s = instance;
-        if (s == null) return false;
-        AccessibilityNodeInfo node = s.findFocusedEditable();
-        if (node == null) return false;
-        node.recycle();
-        return true;
     }
 
     @Override
@@ -44,31 +32,7 @@ public class TypeAccessibilityService extends AccessibilityService {
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
-        // Keep a handle to the field the user last focused so voice injection can
-        // still land there after the speech recognizer UI takes and releases focus.
-        if (event == null) return;
-        int type = event.getEventType();
-        if (type == AccessibilityEvent.TYPE_VIEW_FOCUSED
-                || type == AccessibilityEvent.TYPE_VIEW_CLICKED
-                || type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
-                || type == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
-            AccessibilityNodeInfo found = findFocusedEditable(false);
-            if (found != null) rememberEditable(found);
-        }
-    }
-
-    private void rememberEditable(AccessibilityNodeInfo node) {
-        try {
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            String pkg = root == null ? null : String.valueOf(root.getPackageName());
-            if (root != null) root.recycle();
-            if (pkg == null || "null".equals(pkg)) return;
-            AccessibilityNodeInfo copy = AccessibilityNodeInfo.obtain(node);
-            if (cachedEditable != null) cachedEditable.recycle();
-            cachedEditable = copy;
-            cachedPackage = pkg;
-        } catch (Throwable ignored) {
-        }
+        // no-op; we act on explicit keyboard commands
     }
 
     @Override
@@ -77,11 +41,6 @@ public class TypeAccessibilityService extends AccessibilityService {
 
     @Override
     public void onDestroy() {
-        if (cachedEditable != null) {
-            try { cachedEditable.recycle(); } catch (Throwable ignored) {}
-            cachedEditable = null;
-        }
-        cachedPackage = null;
         if (instance == this) instance = null;
         super.onDestroy();
     }
@@ -285,44 +244,20 @@ public class TypeAccessibilityService extends AccessibilityService {
     }
 
     private AccessibilityNodeInfo findFocusedEditable() {
-        return findFocusedEditable(true);
-    }
-
-    private AccessibilityNodeInfo findFocusedEditable(boolean useCache) {
-        AccessibilityNodeInfo root = null;
         try {
-            root = getRootInActiveWindow();
-            if (root == null) return useCache ? cachedEditableNode() : null;
+            AccessibilityNodeInfo root = getRootInActiveWindow();
+            if (root == null) return null;
             AccessibilityNodeInfo node = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT);
             if (node == null) node = root.findFocus(AccessibilityNodeInfo.FOCUS_ACCESSIBILITY);
             if (node != null && node.isEditable()) {
                 root.recycle();
-                rememberEditable(node);
                 return node;
             }
             if (node != null) node.recycle();
             // deep search for focused editable
             AccessibilityNodeInfo found = findEditableFocused(root);
             root.recycle();
-            if (found != null) rememberEditable(found);
-            return found != null ? found : (useCache ? cachedEditableNode() : null);
-        } catch (Throwable t) {
-            if (root != null) try { root.recycle(); } catch (Throwable ignored) {}
-            return useCache ? cachedEditableNode() : null;
-        }
-    }
-
-    /** Returns a refreshed copy of the last focused editable in the same app. */
-    private AccessibilityNodeInfo cachedEditableNode() {
-        if (cachedEditable == null || cachedPackage == null) return null;
-        try {
-            AccessibilityNodeInfo root = getRootInActiveWindow();
-            String pkg = root == null ? null : String.valueOf(root.getPackageName());
-            if (root != null) root.recycle();
-            if (pkg == null || !pkg.equals(cachedPackage)) return null;
-            if (!cachedEditable.refresh() || !cachedEditable.isEditable()) return null;
-            if (!cachedEditable.isFocused()) cachedEditable.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
-            return AccessibilityNodeInfo.obtain(cachedEditable);
+            return found;
         } catch (Throwable t) {
             return null;
         }
@@ -356,6 +291,15 @@ public class TypeAccessibilityService extends AccessibilityService {
             if (found != null) {
                 child.recycle();
                 return found;
+            }
+            // also return any editable as last resort
+            try {
+                if (child.isEditable()) {
+                    AccessibilityNodeInfo r = AccessibilityNodeInfo.obtain(child);
+                    child.recycle();
+                    return r;
+                }
+            } catch (Throwable ignored) {
             }
             child.recycle();
         }
