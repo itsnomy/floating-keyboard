@@ -21,6 +21,7 @@ public final class Prefs {
     public static final String KEY_POS_X = "kb_pos_x";      // saved overlay position
     public static final String KEY_POS_Y = "kb_pos_y";
     public static final String KEY_VOICE_CONTINUOUS = "kb_voice_cont";
+    public static final String KEY_VOICE_ONLINE = "kb_voice_online";
     public static final String KEY_LAYOUT = "layout";       // 0=full,1=row1+nav,2=nav only
     public static final String KEY_NAV = "nav_vis";         // 8 flags: tab,up,down,left,right,space,del,enter
 
@@ -159,6 +160,14 @@ public final class Prefs {
 
     public static void setVoiceContinuous(Context c, boolean v) {
         sp(c).edit().putBoolean(KEY_VOICE_CONTINUOUS, v).apply();
+    }
+
+    public static boolean isVoiceOnline(Context c) {
+        return sp(c).getBoolean(KEY_VOICE_ONLINE, false);
+    }
+
+    public static void setVoiceOnline(Context c, boolean v) {
+        sp(c).edit().putBoolean(KEY_VOICE_ONLINE, v).apply();
     }
 
     public static String sanitizeDigits(String v) {

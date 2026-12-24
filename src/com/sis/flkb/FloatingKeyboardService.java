@@ -72,7 +72,7 @@ public class FloatingKeyboardService extends Service {
         applySize();
         applyLock();
         wireDrag();
-        assistant = new VoiceAssistant(this, voiceListener);
+        assistant = new VoiceAssistant(this, voiceListener, Prefs.isVoiceOnline(this));
 
         Prefs.sp(this).registerOnSharedPreferenceChangeListener(prefListener);
 
@@ -166,6 +166,7 @@ public class FloatingKeyboardService extends Service {
         applyWidth();
         applyTheme();
         applyLock();
+        if (assistant != null) assistant.setOnlineFallback(Prefs.isVoiceOnline(this));
     }
 
     private void buildRows() {
@@ -350,6 +351,10 @@ public class FloatingKeyboardService extends Service {
         if (title == null) return;
         statusHandler.removeCallbacks(statusReset);
         title.setText(message);
+        if (message.contains("error 12") || message.contains("offline pack missing")) {
+            Toast.makeText(this, message + " — install offline voice pack in Voice input settings, or enable online fallback in Settings.",
+                    Toast.LENGTH_LONG).show();
+        }
         statusReset = new Runnable() {
             @Override public void run() { applyLock(); }
         };

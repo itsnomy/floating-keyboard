@@ -23,6 +23,10 @@
             android:layout_marginTop="8dp" android:text="Enable accessibility (typing + arrows)" />
         <Button android:id="@+id/btnMic" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Enable microphone (offline voice)" />
+        <Button android:id="@+id/btnVoicePack" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Open offline voice pack settings" />
+        <CheckBox android:id="@+id/cbVoiceOnline" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Allow online voice fallback (if offline pack missing)" />
         <CheckBox android:id="@+id/cbVoiceContinuous" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="Continuous voice listening (hands-free)" />
         <Button android:id="@+id/btnStart" android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -100,7 +104,7 @@
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
             android:text="7. VOICE COMMANDS (OFFLINE)" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:text="Tap 🎤 on the keyboard bar to speak. Uses Android's on-device offline speech recognizer (install the offline voice pack in system settings for no-network use)."
+            android:text="Tap 🎤 on the keyboard bar to speak. Uses Android's on-device offline speech recognizer. If voice error 12 appears, install the offline language pack via 'Open offline voice pack settings', or enable online fallback."
             android:textColor="#374151" android:textSize="12sp" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
             android:text="Examples: 'one two three down four five down' fills cells in a column. 'up', 'down', 'left', 'right', 'next row', 'tab', 'enter', 'backspace', 'space' navigate/edit. 'type hello world' or any other phrase dictates text into the focused field. Say 'stop listening' to end continuous mode."

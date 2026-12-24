@@ -63,7 +63,8 @@ Some Android apps make data entry slow: forms with many fields, apps that need r
   - `"type hello world"` or any other phrase → dictates into the focused field.
   - `"stop listening"` ends continuous mode.
 - Continuous voice mode (Settings checkbox) keeps listening hands-free after each command.
-- Setup: grant microphone permission via **Enable microphone (offline voice)** and install your language's offline speech pack in Android system settings.
+- Setup: grant microphone permission via **Enable microphone (offline voice)** and install your language's offline speech pack via **Open offline voice pack settings**.
+- **Voice error 12** (`ERROR_LANGUAGE_UNAVAILABLE`) means the offline speech model for your device language is not installed. Fix it by downloading that language pack in Voice input settings, or enable **Allow online voice fallback** in Settings (uses the network only when the offline pack is missing).
 
 ## Setup flow
 - Settings screen shows permission/service status.

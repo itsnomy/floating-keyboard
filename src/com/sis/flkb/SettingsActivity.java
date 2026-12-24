@@ -131,6 +131,19 @@ public class SettingsActivity extends Activity {
         ((Button) findViewById(R.id.btnMic)).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { askMic(); }
         });
+        ((Button) findViewById(R.id.btnVoicePack)).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try { startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS)); }
+                catch (Throwable t) { Toast.makeText(SettingsActivity.this, "Open Voice input settings manually.", Toast.LENGTH_LONG).show(); }
+            }
+        });
+        ((CheckBox) findViewById(R.id.cbVoiceOnline)).setOnCheckedChangeListener(
+                new CompoundButton.OnCheckedChangeListener() {
+                    @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
+                        Prefs.setVoiceOnline(SettingsActivity.this, isChecked);
+                        pokeService();
+                    }
+                });
         ((CheckBox) findViewById(R.id.cbVoiceContinuous)).setOnCheckedChangeListener(
                 new CompoundButton.OnCheckedChangeListener() {
                     @Override public void onCheckedChanged(CompoundButton b, boolean isChecked) {
@@ -200,6 +213,7 @@ public class SettingsActivity extends Activity {
         layoutGroup.check(id);
         ((CheckBox) findViewById(R.id.cbLock)).setChecked(Prefs.isLocked(this));
         ((CheckBox) findViewById(R.id.cbVoiceContinuous)).setChecked(Prefs.isVoiceContinuous(this));
+        ((CheckBox) findViewById(R.id.cbVoiceOnline)).setChecked(Prefs.isVoiceOnline(this));
 
         boolean[] nav = Prefs.getNav(this);
         for (int i = 0; i < navChecks.length && i < nav.length; i++) navChecks[i].setChecked(nav[i]);

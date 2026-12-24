@@ -35,14 +35,14 @@ public class VoiceAssistant {
     private boolean destroyed = false;
     private int errorStreak = 0;
 
-    public VoiceAssistant(Context context, Listener listener) {
+    public VoiceAssistant(Context context, Listener listener, boolean onlineFallback) {
         this.context = context;
         this.listener = listener;
         recognizerIntent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         recognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         recognizerIntent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault());
-        recognizerIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        recognizerIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !onlineFallback);
         recognizerIntent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         recognizerIntent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         recognizerIntent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1200);
@@ -51,6 +51,10 @@ public class VoiceAssistant {
 
     public static boolean available(Context context) {
         return SpeechRecognizer.isRecognitionAvailable(context);
+    }
+
+    public void setOnlineFallback(boolean online) {
+        recognizerIntent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online);
     }
 
     public boolean isListening() { return listening; }
@@ -157,7 +161,15 @@ public class VoiceAssistant {
                     break;
                 case SpeechRecognizer.ERROR_NETWORK:
                 case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
-                    msg = "Voice: offline speech pack missing";
+                    msg = "Voice: offline pack missing / no network";
+                    errorStreak = 99;
+                    break;
+                case 11: // ERROR_LANGUAGE_NOT_SUPPORTED (API 29)
+                    msg = "Voice: language unsupported";
+                    errorStreak = 99;
+                    break;
+                case 12: // ERROR_LANGUAGE_UNAVAILABLE (API 31) - offline pack not downloaded
+                    msg = "Voice error 12: offline pack missing for this language";
                     errorStreak = 99;
                     break;
                 case SpeechRecognizer.ERROR_SERVER:
