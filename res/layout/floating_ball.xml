@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/ball"
+    android:layout_width="52dp"
+    android:layout_height="52dp"
+    android:gravity="center"
+    android:text="⌨"
+    android:textColor="#FFFFFFFF"
+    android:textSize="22sp" />

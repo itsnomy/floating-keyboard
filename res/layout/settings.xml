@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F4F6">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Floating Keyboard" android:textColor="#111827" android:textSize="24sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Compact floating keys that type into any app. Enable permissions, then Start."
+            android:textColor="#4B5563" android:textSize="13sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="1. SETUP" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <Button android:id="@+id/btnOverlay" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Enable overlay (draw over apps)" />
+        <Button android:id="@+id/btnAccess" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Enable accessibility (typing + arrows)" />
+        <Button android:id="@+id/btnStart" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Start / Refresh floating keyboard" />
+        <Button android:id="@+id/btnStop" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Close floating keyboard" />
+        <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" android:textColor="#374151" android:textSize="13sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="2. LAYOUT" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <RadioGroup android:id="@+id/layoutGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <RadioButton android:id="@+id/layoutFull" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Row 1 + Row 2 + navigation" />
+            <RadioButton android:id="@+id/layoutNumbers" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Row 1 + navigation (hide row 2)" />
+            <RadioButton android:id="@+id/layoutNav" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Navigation only (arrows/tab/enter)" />
+        </RadioGroup>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="3. ROW 1 KEYS (numbers/symbols you want)" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <EditText android:id="@+id/row1Input" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="e.g. 1234567890" android:singleLine="true" android:layout_marginTop="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <Button android:id="@+id/btnRow1All" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="0-9" />
+            <Button android:id="@+id/btnRow1Save" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Save row 1" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="4. ROW 2 KEYS (letters / numbers / symbols)" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <EditText android:id="@+id/row2Input" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="e.g. ABCDE or 12@#." android:singleLine="true" android:layout_marginTop="6dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="6dp">
+            <Button android:id="@+id/btnRow2Letters" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Random letters" />
+            <Button android:id="@+id/btnRow2Clear" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Clear" />
+            <Button android:id="@+id/btnRow2Save" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Save row 2" />
+        </LinearLayout>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="5. SHOW / HIDE BUTTONS" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginTop="6dp">
+            <CheckBox android:id="@+id/cbTab" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Tab" android:checked="true"/>
+            <CheckBox android:id="@+id/cbUp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arrow up (↑)" android:checked="true"/>
+            <CheckBox android:id="@+id/cbDown" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arrow down (↓)" android:checked="true"/>
+            <CheckBox android:id="@+id/cbLeft" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arrow left (←)" android:checked="true"/>
+            <CheckBox android:id="@+id/cbRight" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Arrow right (→)" android:checked="true"/>
+            <CheckBox android:id="@+id/cbSpace" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Space" android:checked="true"/>
+            <CheckBox android:id="@+id/cbDel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Backspace (⌫)" android:checked="true"/>
+            <CheckBox android:id="@+id/cbEnter" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Enter (↵)" android:checked="true"/>
+        </LinearLayout>
+        <Button android:id="@+id/btnNavAll" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="Show all buttons" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="6. KEYBOARD SIZE" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <TextView android:id="@+id/sizeLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:text="Size: 100%" android:textColor="#374151"/>
+        <SeekBar android:id="@+id/sizeSeek" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:progress="40" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Overall scale: 60% (compact)  →  160% (large)" android:textColor="#6B7280" android:textSize="12sp"/>
+
+        <TextView android:id="@+id/widthLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="Width: 100% of screen" android:textColor="#374151"/>
+        <SeekBar android:id="@+id/widthSeek" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="60" android:progress="60" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="40% (narrow)  →  100% (full screen)" android:textColor="#6B7280" android:textSize="12sp"/>
+
+        <TextView android:id="@+id/heightLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="Key height: 100%" android:textColor="#374151"/>
+        <SeekBar android:id="@+id/heightSeek" android:layout_width="match_parent" android:layout_height="wrap_content" android:max="110" android:progress="50" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="50% (short keys)  →  160% (tall keys)" android:textColor="#6B7280" android:textSize="12sp"/>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="7. THEME" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp"/>
+        <RadioGroup android:id="@+id/themeGroup" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp">
+            <RadioButton android:id="@+id/themeDark" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Dark" />
+            <RadioButton android:id="@+id/themeLight" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Light" />
+            <RadioButton android:id="@+id/themeBlue" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Blue" />
+            <RadioButton android:id="@+id/themeTeal" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Teal" />
+            <RadioButton android:id="@+id/themePurple" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Purple" />
+            <RadioButton android:id="@+id/themeOrange" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Orange" />
+        </RadioGroup>
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp"
+            android:text="Tip: drag top bar to move; swipe it to move focus. '—' minimizes to a floating ball; tap the ball to restore, or drag the ball to the bottom edge to close completely."
+            android:textColor="#6B7280" android:textSize="12sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp"
+            android:text="CREDITS" android:textStyle="bold" android:textColor="#111827" android:textSize="13sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="Developer: itsnomy" android:textColor="#374151" android:textSize="13sp" />
+        <TextView android:id="@+id/creditRepo"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="GitHub: https://github.com/itsnomy"
+            android:autoLink="web"
+            android:linksClickable="true"
+            android:textColor="#2563EB" android:textSize="13sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+            android:text="Floating Keyboard (com.sis.flkb) — a compact overlay keyboard for fast data entry and form navigation across Android apps."
+            android:textColor="#6B7280" android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

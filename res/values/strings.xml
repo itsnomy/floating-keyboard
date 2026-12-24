@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Floating Keyboard</string>
+    <string name="access_desc">Lets Floating Keyboard type into the focused field and move focus with arrows. No data is collected.</string>
+</resources>
